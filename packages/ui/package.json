@@ -1,0 +1,1 @@
+{"name":"@calories/ui","private":true,"version":"0.0.0","type":"module","main":"src/index.tsx","scripts":{"typecheck":"tsc -p tsconfig.json --noEmit","lint":"eslint ."},"dependencies":{"@calories/contracts":"workspace:*","@calories/utilities":"workspace:*","@mantine/core":"^8.0.0","@mantine/hooks":"^8.0.0","lucide-react":"^0.511.0","react":"^19.0.0","react-dom":"^19.0.0"}}

@@ -1,0 +1,2 @@
+import { defineConfig } from 'vite'; import react from '@vitejs/plugin-react'; import { federation } from '@module-federation/vite';
+export default defineConfig({ plugins: [react(), federation({ name: 'catalog', filename: 'remoteEntry.js', exposes: { './CatalogApp': './src/CatalogApp.tsx' }, shared: ['react', 'react-dom', '@mantine/core', '@tanstack/react-query'] })], server: { port: 3002, cors: true, proxy: { '/api': { target: 'http://localhost:8000', changeOrigin: true }, '/health': { target: 'http://localhost:8000', changeOrigin: true } } } });
