@@ -1,10 +1,10 @@
 {
   "latestErrorEvent": {
     "code": "TYPE-001",
-    "message": "Failed to generate type declaration. Execute the below cmd to reproduce and fix the error. #TYPE-001\nargs: {\"cmd\":\"/usr/local/bin/node /Users/username/calories-client/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript/bin/tsc --project /Users/username/calories-client/apps/profile/node_modules/.federation/tsconfig.4b2b1fedc8d1a7344ecdd5ad61a6022d.json\"}\nView the docs to see how to solve: https://module-federation.io/guide/troubleshooting/type#type-001",
+    "message": "Failed to generate type declaration. Execute the below cmd to reproduce and fix the error. #TYPE-001\nargs: {\"cmd\":\"/usr/local/bin/node /Users/username/calories-client/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript/bin/tsc --project /Users/username/calories-client/apps/profile/node_modules/.federation/tsconfig.80f03d6aa931327334f9179f91512e83.json\"}\nView the docs to see how to solve: https://module-federation.io/guide/troubleshooting/type#type-001",
     "args": {
-      "cmd": "/usr/local/bin/node /Users/username/calories-client/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript/bin/tsc --project /Users/username/calories-client/apps/profile/node_modules/.federation/tsconfig.4b2b1fedc8d1a7344ecdd5ad61a6022d.json"
+      "cmd": "/usr/local/bin/node /Users/username/calories-client/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript/bin/tsc --project /Users/username/calories-client/apps/profile/node_modules/.federation/tsconfig.80f03d6aa931327334f9179f91512e83.json"
     },
-    "timestamp": 1796237033237
+    "timestamp": 1796300500013
   }
 }
