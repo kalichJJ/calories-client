@@ -47,19 +47,35 @@ export default function DiaryApp() {
             {day.data.meals?.length ? (
               day.data.meals.map((meal) => (
                 <Card withBorder key={meal.id}>
-                  <Group justify="space-between">
-                    <Text fw={700}>{meal.name}</Text>
-                    <Badge variant="light">{meal.entries?.length ?? 0} записи</Badge>
-                  </Group>
-                  {meal.entries?.map((entry) => (
-                    <Group key={entry.id} justify="space-between" mt="sm">
-                      <Text size="sm">
-                        {entry.food_id ? entry.name || 'Продукт' : 'Блюдо'} · {entry.quantity_grams}{' '}
-                        г
-                      </Text>
-                      <Text size="sm">{entry.nutrition.calories} ккал</Text>
+                  <Stack gap="xs">
+                    <Group justify="space-between">
+                      <Text fw={700}>{meal.name}</Text>
+                      <Badge variant="light">{meal.entries?.length ?? 0} записи</Badge>
                     </Group>
-                  ))}
+
+                    <Stack gap="xs">
+                      {meal.entries?.map((entry) => (
+                        <Group key={entry.id} justify="space-between">
+                          <Text size="sm">
+                            {entry.food_id ? entry.name || 'Продукт' : 'Блюдо'} ·{' '}
+                            {entry.quantity_grams} г
+                          </Text>
+                          <Text size="sm">{entry.nutrition.calories} ккал</Text>
+                        </Group>
+                      ))}
+                    </Stack>
+
+                    <Group justify="space-between">
+                      <Text size="sm" fw="bold">
+                        Всего:
+                      </Text>
+
+                      <Text size="sm" c="dimmed">
+                        {meal.nutrition.calories} ккал, {meal.nutrition.proteins} г белков,{' '}
+                        {meal.nutrition.fats} г жиров, {meal.nutrition.carbs} г углеводов
+                      </Text>
+                    </Group>
+                  </Stack>
                 </Card>
               ))
             ) : (
