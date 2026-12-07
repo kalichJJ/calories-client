@@ -2,6 +2,7 @@ import type {
   AuthResponse,
   DiaryDay,
   FoodPage,
+  MealEntityResponse,
   RecipePage,
   User,
   FoodInput,
@@ -74,6 +75,11 @@ export const api = {
   },
   diaryDay: (date: string) =>
     request<DiaryDay>(`/api/v1/diary-days?date=${encodeURIComponent(date)}`),
+  createMeal: (dayId: string, body: { name: string }) =>
+    request<MealEntityResponse>(`/api/v1/diary-days/${dayId}/meals`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   foods: (params = '') => request<FoodPage>(`/api/v1/foods${params ? `?${params}` : ''}`),
   recipes: (params = '') => request<RecipePage>(`/api/v1/recipes${params ? `?${params}` : ''}`),
 
