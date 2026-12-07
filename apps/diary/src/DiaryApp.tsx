@@ -5,6 +5,8 @@ import {
   Button,
   Card,
   Group,
+  NumberInput,
+  Select,
   SimpleGrid,
   Stack,
   Text,
@@ -21,10 +23,24 @@ export default function DiaryApp() {
   const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [isAddingMeal, setIsAddingMeal] = useState(false);
   const [mealName, setMealName] = useState('');
+  const [addingEntryToMealId, setAddingEntryToMealId] = useState<string | null>(null);
+  const [entryType, setEntryType] = useState<'food' | 'recipe'>('food');
+  const [entryId, setEntryId] = useState<string | null>(null);
+  const [entryQuantity, setEntryQuantity] = useState<string | number>('');
   const queryClient = useQueryClient();
 
   const dayQueryKey = ['diary.day', date];
   const day = useQuery({ queryKey: dayQueryKey, queryFn: () => api.diaryDay(date) });
+  const foods = useQuery({
+    queryKey: ['diary.foods'],
+    queryFn: () => api.foods('limit=100'),
+    enabled: addingEntryToMealId !== null,
+  });
+  const recipes = useQuery({
+    queryKey: ['diary.recipes'],
+    queryFn: () => api.recipes('limit=100'),
+    enabled: addingEntryToMealId !== null,
+  });
   const createMeal = useMutation({
     mutationFn: (name: string) => api.createMeal(day.data!.id, { name }),
     onSuccess: async () => {
@@ -44,6 +60,49 @@ export default function DiaryApp() {
     const name = mealName.trim();
     if (name) createMeal.mutate(name);
   };
+
+  const createEntry = useMutation({
+    mutationFn: () => {
+      if (!addingEntryToMealId || !entryId || !entryQuantity || Number(entryQuantity) <= 0) {
+        throw new Error('Заполните все поля записи.');
+      }
+
+      return api.createEntry(addingEntryToMealId, {
+        quantity_grams: Number(entryQuantity),
+        ...(entryType === 'food' ? { food_id: entryId } : { recipe_id: entryId }),
+      });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: dayQueryKey });
+      setAddingEntryToMealId(null);
+      setEntryId(null);
+      setEntryQuantity('');
+    },
+  });
+
+  const startAddingEntry = (mealId: string) => {
+    setAddingEntryToMealId(mealId);
+    setEntryType('food');
+    setEntryId(null);
+    setEntryQuantity('');
+    createEntry.reset();
+  };
+
+  const cancelAddingEntry = () => {
+    setAddingEntryToMealId(null);
+    setEntryId(null);
+    setEntryQuantity('');
+    createEntry.reset();
+  };
+
+  const entryOptions =
+    entryType === 'food'
+      ? (foods.data?.items ?? []).map((food) => ({ value: food.id, label: food.name }))
+      : (recipes.data?.items ?? []).map((recipe) => ({ value: recipe.id, label: recipe.name }));
+
+  const canSaveEntry = Boolean(
+    addingEntryToMealId && entryId && entryQuantity && Number(entryQuantity) > 0,
+  );
 
   return (
     <Stack maw={1000} mx="auto">
@@ -145,6 +204,75 @@ export default function DiaryApp() {
                         </Group>
                       ))}
                     </Stack>
+
+                    {addingEntryToMealId === meal.id ? (
+                      <Card withBorder bg="gray.0">
+                        <Stack gap="sm">
+                          <Group grow align="flex-end">
+                            <Select
+                              label="Тип"
+                              data={[
+                                { value: 'food', label: 'Продукт' },
+                                { value: 'recipe', label: 'Блюдо' },
+                              ]}
+                              value={entryType}
+                              onChange={(value) => {
+                                setEntryType(value as 'food' | 'recipe');
+                                setEntryId(null);
+                              }}
+                            />
+                            <Select
+                              label={entryType === 'food' ? 'Продукт' : 'Блюдо'}
+                              placeholder="Выберите"
+                              searchable
+                              clearable
+                              data={entryOptions}
+                              value={entryId}
+                              onChange={setEntryId}
+                              disabled={foods.isLoading || recipes.isLoading}
+                              nothingFoundMessage="Ничего не найдено"
+                            />
+                            <NumberInput
+                              label="Количество, г"
+                              placeholder="100"
+                              min={0}
+                              decimalScale={2}
+                              value={entryQuantity}
+                              onChange={setEntryQuantity}
+                            />
+                          </Group>
+                          {createEntry.isError && (
+                            <Text size="sm" c="red">
+                              Не удалось добавить запись. Проверьте данные и попробуйте ещё раз.
+                            </Text>
+                          )}
+                          <Group justify="flex-end">
+                            <Button
+                              variant="subtle"
+                              onClick={cancelAddingEntry}
+                              disabled={createEntry.isPending}
+                            >
+                              Отменить
+                            </Button>
+                            <Button
+                              onClick={() => createEntry.mutate()}
+                              loading={createEntry.isPending}
+                              disabled={!canSaveEntry}
+                            >
+                              Сохранить
+                            </Button>
+                          </Group>
+                        </Stack>
+                      </Card>
+                    ) : (
+                      <Button
+                        variant="light"
+                        size="compact-sm"
+                        onClick={() => startAddingEntry(meal.id)}
+                      >
+                        + Добавить запись
+                      </Button>
+                    )}
 
                     <Group justify="space-between">
                       <Text size="sm" fw="bold">
